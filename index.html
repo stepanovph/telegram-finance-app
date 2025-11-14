@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Финансовый помощник</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: #111;
+      color: #fff;
+    }
+    h1 { font-size: 20px; margin-bottom: 16px; }
+    .card {
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      background: #1c1c1c;
+    }
+    label { display: block; margin-bottom: 6px; font-size: 13px; }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      margin-bottom: 10px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-income { background: #2e8b57; color: #fff; }
+    .btn-expense { background: #b22222; color: #fff; }
+    .small { font-size: 12px; opacity: .7; margin-top: 4px; }
+    .row { display: flex; gap: 8px; }
+    .row > div { flex: 1; }
+  </style>
+</head>
+<body>
+  <h1>Финансовый помощник</h1>
+
+  <div class="card">
+    <h3>Поступление денег</h3>
+    <label>Сумма (₽)</label>
+    <input id="income-amount" type="number" inputmode="decimal" placeholder="Например, 15000" />
+    <label>Комментарий (необязательно)</label>
+    <input id="income-comment" type="text" placeholder="За съёмку, за проект..." />
+    <button class="btn-income" id="income-send">Добавить доход</button>
+    <div class="small">Запись уйдёт боту и сохранится в общей статистике.</div>
+  </div>
+
+  <div class="card">
+    <h3>Расход</h3>
+    <label>Сумма (₽)</label>
+    <input id="expense-amount" type="number" inputmode="decimal" placeholder="Например, 3500" />
+    <label>Категория</label>
+    <input id="expense-category" type="text" placeholder="Еда, аренда, техника..." />
+    <button class="btn-expense" id="expense-send">Добавить расход</button>
+    <div class="small">Тоже уйдёт боту, уменьшит баланс и запишется с категорией.</div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    function sendToBot(payload) {
+      try {
+        tg.sendData(JSON.stringify(payload));
+        tg.close();
+      } catch (e) {
+        alert("Ошибка отправки данных боту: " + e.message);
+      }
+    }
+
+    document.getElementById("income-send").addEventListener("click", () => {
+      const amountEl = document.getElementById("income-amount");
+      const commentEl = document.getElementById("income-comment");
+      const amount = parseFloat(amountEl.value.replace(",", "."));
+
+      if (isNaN(amount) || amount <= 0) {
+        alert("Введи корректную сумму дохода");
+        return;
+      }
+
+      sendToBot({
+        type: "income",
+        amount: amount,
+        comment: commentEl.value || "Поступление из мини-приложения",
+      });
+    });
+
+    document.getElementById("expense-send").addEventListener("click", () => {
+      const amountEl = document.getElementById("expense-amount");
+      const categoryEl = document.getElementById("expense-category");
+      const amount = parseFloat(amountEl.value.replace(",", "."));
+      const category = categoryEl.value.trim() || "Без категории";
+
+      if (isNaN(amount) || amount <= 0) {
+        alert("Введи корректную сумму расхода");
+        return;
+      }
+
+      sendToBot({
+        type: "expense",
+        amount: amount,
+        category: category,
+      });
+    });
+  </script>
+</body>
+</html>
